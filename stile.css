@@ -1,0 +1,522 @@
+/* Che Alimentazione Devastante — stile.
+   Due modi, scelti in Menù → Stile (html[data-stile]):
+   - «brace»: scuro, una brace che arde in alto, numeri grandi in Anton (carattere libero, nell'app: va anche senza rete);
+   - «classico»: chiaro o scuro come il telefono, pulito come Che Conti Devastanti.
+   Calorie = arancio fuoco, proteine = blu (il blu di Conti), carboidrati = ambra, grassi = oliva. */
+@font-face {
+  font-family: 'Anton';
+  src: url('font/anton.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --fondo: #f6f4f1; --carta: #ffffff; --carta-2: #f1eeea; --riempi: rgba(20, 12, 8, 0.05);
+  --testo: #15110f; --testo-2: #5b5550; --filo: rgba(20, 12, 8, 0.10);
+  --kcal: #d9461b; --kcal-scritta: #b8380f; --prot: #2a6fc9; --carb: #b58407; --gras: #6f7a3a;
+  --ok: #1f7a3a; --troppo: #b3261e; --primario: #d9461b; --primario-testo: #fff;
+  --barra-fondo: rgba(20, 12, 8, 0.08); --barra-kcal: linear-gradient(90deg, #f3a31c, #e2531d);
+  --ombra: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 18px rgba(0, 0, 0, 0.06);
+  --raggio: 18px;
+  --numeri: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --titolo: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --peso-numeri: 800;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-stile="classico"] {
+    --fondo: #0e0d0c; --carta: #1b1917; --carta-2: #252220; --riempi: rgba(255, 255, 255, 0.07);
+    --testo: #f2efe9; --testo-2: #bdb6ad; --filo: rgba(255, 255, 255, 0.11);
+    --kcal: #ff7a45; --kcal-scritta: #ff8a5b; --prot: #6ea8f0; --carb: #e2b84a; --gras: #b8c47a;
+    --ok: #55cf7c; --troppo: #ff6b61; --barra-fondo: rgba(255, 255, 255, 0.10); --ombra: none;
+    color-scheme: dark;
+  }
+}
+/* la brace: sempre scura */
+:root[data-stile="brace"] {
+  --fondo: #120b09; --carta: #1d1411; --carta-2: #291c17; --riempi: rgba(255, 190, 140, 0.07);
+  --testo: #fbeee4; --testo-2: #cdb4a4; --filo: rgba(255, 170, 120, 0.14);
+  --kcal: #ff6a2b; --kcal-scritta: #ff9a52; --prot: #58b4ff; --carb: #ffc94d; --gras: #c9d27a;
+  --ok: #67e08c; --troppo: #ff5a4f; --primario: linear-gradient(135deg, #ffb22e, #ff5a1f 55%, #e0193a); --primario-testo: #1a0a04;
+  --barra-fondo: rgba(255, 160, 110, 0.12); --barra-kcal: linear-gradient(90deg, #ffd23f, #ff8a1f 45%, #ff3d2e 80%, #e0193a);
+  --ombra: 0 0 0 1px rgba(255, 140, 80, 0.10), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --numeri: 'Anton', 'Impact', 'Arial Narrow', system-ui, sans-serif;
+  --titolo: 'Anton', 'Impact', 'Arial Narrow', system-ui, sans-serif;
+  --peso-numeri: 400;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--fondo); }
+body {
+  margin: 0; min-height: 100vh; background: var(--fondo); color: var(--testo);
+  font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  padding: 0 0 calc(86px + env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--kcal); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+input, textarea { font: inherit; color: inherit; }
+
+/* la brace in alto: una luce calda che sale dal fondo della testata */
+.bagliore { display: none; }
+[data-stile="brace"] .bagliore {
+  display: block; position: fixed; left: 0; right: 0; top: 0; height: 340px; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(120% 90% at 85% -10%, rgba(255, 110, 40, 0.38), transparent 60%),
+    radial-gradient(90% 70% at 10% -20%, rgba(224, 25, 58, 0.30), transparent 60%);
+}
+.testata, .vista, .schede { position: relative; z-index: 1; }
+
+/* la foto del bodybuilder in alto: scorre con la pagina (fissa, sull'iPhone, scatta) e sfuma nel fondo */
+.foto {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(410px + env(safe-area-inset-top)); z-index: 0;
+  background: var(--fondo) center 22% / cover no-repeat; opacity: 0; transition: opacity 0.7s ease;
+}
+.foto.pronta { opacity: 1; }
+.foto::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8, 5, 4, 0.66) 0%, rgba(8, 5, 4, 0.34) 32%, rgba(8, 5, 4, 0.42) 62%, var(--fondo) 100%);
+}
+[data-stile="brace"] .foto::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; mix-blend-mode: screen;
+  background: radial-gradient(110% 70% at 90% 0%, rgba(255, 96, 30, 0.42), transparent 62%), radial-gradient(80% 60% at 0% 10%, rgba(224, 25, 58, 0.30), transparent 60%);
+}
+.foto-nome {
+  position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: 132px; z-index: 2;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.62); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+body.con-foto .bagliore { display: none; }
+/* sopra la foto le scritte della testata sono chiare, in tutti e due gli stili */
+body.con-foto .titolo-su { color: #ffd9c2; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+body.con-foto [data-stile="classico"] .titolo-giu, [data-stile="classico"] body.con-foto .titolo-giu { color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+body.con-foto .data-giorno { color: rgba(255, 255, 255, 0.86); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7); }
+body.con-foto .tasto-icona { background: rgba(0, 0, 0, 0.32); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+body.con-foto .giorno-nome, body.con-foto .tasto-giorno { color: #fff; background: rgba(0, 0, 0, 0.32); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+body.con-foto .tasto-giorno:disabled { opacity: 0.35; }
+
+/* il bodybuilder del giorno, sotto la data */
+.campione {
+  display: block; text-align: left; border: 0; background: none; padding: 6px 0 2px; margin-top: 2px; max-width: 34ch; color: inherit;
+}
+.campione-nome { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--kcal-scritta); }
+body.con-foto .campione-nome { color: #ffb48a; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.campione-frase { display: block; font-size: 15px; font-style: italic; line-height: 1.35; margin-top: 2px; color: var(--testo); }
+body.con-foto .campione-frase { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85); }
+.foglio .citazione { font-size: 19px; font-style: italic; line-height: 1.4; margin: 4px 0 8px; }
+.foglio .originale { font-size: 14px; color: var(--testo-2); font-style: italic; }
+.foglio .foto-anteprima { width: 100%; aspect-ratio: 9 / 10; border-radius: 16px; background: var(--carta-2) center 22% / cover no-repeat; margin: 6px 0 12px; }
+.miniature { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 12px; }
+.miniature button { border: 0; padding: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 9 / 10; background: var(--carta-2) center 22% / cover no-repeat; position: relative; }
+.miniature button span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 11px; font-weight: 700; color: #fff; padding: 14px 6px 5px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); text-align: left; }
+
+/* ------------------------------------------------------------------ testata */
+.testata {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left));
+}
+.titolo-app { font-family: var(--titolo); line-height: 1; letter-spacing: -0.01em; }
+.titolo-su { display: block; font-size: 17px; font-weight: 600; color: var(--testo-2); }
+.titolo-giu { display: block; font-size: 34px; font-weight: 800; }
+[data-stile="brace"] .titolo-su { font-weight: 400; font-size: 19px; letter-spacing: 0.04em; text-transform: uppercase; color: #ffb48a; }
+[data-stile="brace"] .titolo-giu {
+  font-weight: 400; font-size: 44px; letter-spacing: 0.01em; text-transform: uppercase;
+  background: linear-gradient(180deg, #fff3c4 0%, #ffbf3a 38%, #ff6a1f 70%, #e0193a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(255, 90, 30, 0.35));
+}
+.data-giorno { margin-top: 6px; font-size: 14px; color: var(--testo-2); }
+/* il saluto delle edizioni degli amici (14/12/2026), in piccolo sotto il titolo */
+.saluto { margin-top: 6px; max-width: 34ch; font-size: 13px; font-style: italic; line-height: 1.3; color: #ffb48a; }
+body.con-foto .saluto { color: #ffd2b8; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.tasto-icona {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: var(--riempi); color: var(--testo); margin-top: 2px;
+}
+.tasto-icona svg { fill: currentColor; }
+
+.vista { padding: 4px max(14px, env(safe-area-inset-right)) 18px max(14px, env(safe-area-inset-left)); max-width: 640px; margin: 0 auto; }
+.carta {
+  background: var(--carta); border-radius: var(--raggio); box-shadow: var(--ombra); padding: 14px 14px 16px; margin-bottom: 12px;
+}
+
+/* ------------------------------------------------------------------ giorni */
+.giorni { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0 10px; }
+.tasto-giorno { width: 44px; height: 38px; border: 0; border-radius: 12px; background: var(--riempi); font-size: 24px; line-height: 1; }
+.tasto-giorno:disabled { opacity: 0.3; }
+.giorno-nome { border: 0; background: none; font-weight: 700; font-size: 16px; padding: 8px 14px; min-width: 150px; border-radius: 12px; }
+.giorno-nome.non-oggi { background: var(--kcal); color: #fff; font-size: 15px; }
+
+/* ------------------------------------------------------------------ la frase */
+.riga-frase { display: flex; gap: 10px; align-items: flex-start; }
+.frase {
+  flex: 1; min-height: 52px; max-height: 40vh; resize: none; border: 1px solid var(--filo); border-radius: 14px; padding: 13px 14px;
+  font-size: 17px; background: var(--carta-2); line-height: 1.35;
+}
+.frase::placeholder { color: var(--testo-2); opacity: 0.8; }
+.microfono {
+  flex: none; width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: var(--primario); color: var(--primario-testo);
+  box-shadow: 0 4px 14px rgba(226, 83, 29, 0.35);
+}
+.microfono svg { fill: currentColor; }
+/* la foto della confezione (05/12/2026): accanto al microfono, più discreta */
+.tasto-foto {
+  flex: none; width: 44px; height: 44px; margin-top: 5px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--filo); background: var(--carta-2); color: var(--testo);
+}
+.tasto-foto svg { fill: currentColor; }
+.foto-tabella { display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; margin: 4px 0 10px; background: #fff; }
+.valori label.incerto input { border: 2px solid #e0a800; background: rgba(255, 200, 0, 0.14); }
+.valori label.incerto span::after { content: ' · controlla'; color: #c58f00; }
+.verifica.ok { color: #2e9e4f; }
+.verifica.no { color: #d2452b; font-weight: 600; }
+.microfono .stop { display: none; }
+.microfono.ascolta { animation: pulsa 1.2s ease-in-out infinite; }
+.microfono.ascolta .mic { display: none; }
+.microfono.ascolta .stop { display: block; }
+.microfono.lavora { opacity: 0.6; }
+@keyframes pulsa { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 30, 0.55); } 50% { box-shadow: 0 0 0 12px rgba(255, 90, 30, 0); } }
+.stato-voce { margin-top: 10px; font-size: 14px; color: var(--testo-2); display: flex; gap: 10px; align-items: center; }
+.onda { display: inline-flex; gap: 2px; height: 18px; align-items: center; }
+.onda span { width: 3px; height: 18px; border-radius: 2px; background: var(--kcal); transform-origin: center; transform: scaleY(0.1); transition: transform 0.08s; }
+
+.solite { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; padding-bottom: 2px; scrollbar-width: none; }
+.solite::-webkit-scrollbar { display: none; }
+.solita {
+  flex: none; max-width: 230px; border: 1px solid var(--filo); background: var(--riempi); border-radius: 14px; padding: 8px 12px;
+  text-align: left; font-size: 14px; line-height: 1.25;
+}
+.solita b { display: block; font-size: 12px; color: var(--kcal-scritta); font-weight: 700; margin-bottom: 2px; }
+.solita span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.anteprima { margin-top: 12px; border-top: 1px solid var(--filo); padding-top: 12px; }
+.anteprima-testa { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.anteprima-totale { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.chip {
+  border: 1px solid var(--filo); background: var(--riempi); border-radius: 999px; padding: 7px 13px; font-size: 14px; font-weight: 600;
+  min-height: 36px;
+}
+.voci { list-style: none; margin: 0; padding: 0; }
+.voce {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 9px 4px; border-top: 1px solid var(--filo);
+  cursor: pointer; border-radius: 8px;
+}
+.voce:first-child { border-top: 0; }
+.voce:active { background: var(--riempi); }
+.voce-nome { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.voce-kcal { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.voce-dett { grid-column: 1 / -1; font-size: 13px; color: var(--testo-2); }
+.voce.ignota .voce-nome { color: var(--troppo); }
+.voce .stima { font-size: 11px; font-weight: 700; color: var(--testo-2); border: 1px solid var(--filo); border-radius: 6px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
+.voce .forse { color: var(--carb); font-weight: 600; }
+.avviso { font-size: 14px; color: var(--carb); margin-top: 6px; }
+/* le parole che non ha capito accanto agli alimenti (01/12/2026): si toccano per insegnarle o ignorarle */
+.ignote { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0 6px; font-size: 13px; color: var(--testo-2); }
+.ignote button { border: 1px dashed var(--carb); background: none; color: var(--carb); border-radius: 999px; padding: 5px 11px; font-size: 14px; font-weight: 600; min-height: 32px; }
+.riga-tasti { display: flex; gap: 10px; margin-top: 12px; }
+.salva-riga { margin: 4px 0 6px; }
+/* mentre scrive (tastiera aperta) la barra in basso si toglie di mezzo */
+body.scrive .schede { display: none; }
+.tasto-primario {
+  flex: 1; border: 0; border-radius: 14px; min-height: 50px; padding: 12px 16px; font-weight: 700; font-size: 17px;
+  background: var(--primario); color: var(--primario-testo);
+}
+[data-stile="brace"] .tasto-primario { text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--titolo); font-weight: 400; font-size: 19px; }
+.tasto-secondario { border: 1px solid var(--filo); background: var(--riempi); border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 600; }
+.tasto-pericolo { border: 1px solid var(--troppo); color: var(--troppo); background: none; border-radius: 12px; min-height: 44px; padding: 10px 14px; font-weight: 600; }
+
+/* ------------------------------------------------------------------ riepilogo */
+.kcal-riga { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.kcal-grande { font-family: var(--numeri); font-weight: var(--peso-numeri); font-size: 58px; line-height: 0.95; letter-spacing: -0.02em; color: var(--kcal-scritta); font-variant-numeric: tabular-nums; }
+[data-stile="brace"] .kcal-grande {
+  font-size: 76px; letter-spacing: 0;
+  background: linear-gradient(180deg, #fff1b8 0%, #ffc23a 35%, #ff6a1f 72%, #e0193a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(255, 80, 20, 0.35));
+}
+.kcal-obiettivo { font-size: 17px; color: var(--testo-2); white-space: nowrap; }
+[data-stile="brace"] .kcal-obiettivo { font-family: var(--numeri); font-size: 24px; letter-spacing: 0.02em; }
+.barra { position: relative; height: 12px; border-radius: 8px; background: var(--barra-fondo); overflow: hidden; margin: 12px 0 8px; }
+.barra i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; background: var(--barra-kcal); transition: width 0.45s cubic-bezier(.2, .8, .2, 1); }
+.barra b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--testo); opacity: 0.55; display: none; }
+.barra.sottile { height: 6px; margin: 6px 0 0; }
+.barra.sottile i { background: var(--prot); }
+[data-stile="brace"] .barra:not(.sottile) { height: 14px; box-shadow: inset 0 0 0 1px rgba(255, 140, 80, 0.12); }
+[data-stile="brace"] .barra:not(.sottile) i { box-shadow: 0 0 14px rgba(255, 100, 30, 0.6); }
+.mancano { font-size: 16px; }
+.mancano b { font-variant-numeric: tabular-nums; }
+.mancano .sopra { color: var(--troppo); }
+.mancano .fatto { color: var(--ok); }
+.macro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.macro-voce { background: var(--riempi); border-radius: 12px; padding: 8px 10px 10px; min-width: 0; }
+.macro-voce small { display: block; font-size: 12px; color: var(--testo-2); font-weight: 600; }
+.macro-voce b { font-family: var(--numeri); font-weight: var(--peso-numeri); font-size: 24px; font-variant-numeric: tabular-nums; }
+[data-stile="brace"] .macro-voce b { font-size: 28px; }
+.macro-voce span { font-size: 13px; color: var(--testo-2); margin-left: 3px; }
+.macro-p b { color: var(--prot); }
+.macro-c b { color: var(--carb); }
+.macro-g b { color: var(--gras); }
+
+/* ------------------------------------------------------------------ pasti */
+.pasto { padding: 12px 14px 8px; }
+.pasto-testa { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.pasto-testa h3 { font-size: 17px; }
+[data-stile="brace"] .pasto-testa h3 { font-family: var(--titolo); font-weight: 400; text-transform: uppercase; letter-spacing: 0.05em; font-size: 19px; color: #ffcfae; }
+.pasto-testa span { color: var(--testo-2); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pasto-vuoto { color: var(--testo-2); font-size: 14px; padding: 4px 0 8px; }
+.pasti-vuoti { text-align: center; color: var(--testo-2); padding: 22px 10px 12px; font-size: 15px; }
+
+.peso-veloce label { display: block; font-weight: 600; margin-bottom: 8px; }
+.peso-campo { display: flex; align-items: center; gap: 8px; }
+.peso-campo input {
+  width: 110px; font-size: 22px; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--filo); background: var(--carta-2);
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+.peso-campo.grande input { width: 140px; font-size: 30px; font-family: var(--numeri); font-weight: var(--peso-numeri); }
+.peso-campo .tasto-primario { flex: 1; }
+
+/* ------------------------------------------------------------------ peso */
+.titolo-sez { font-size: 18px; margin-bottom: 4px; }
+[data-stile="brace"] .titolo-sez { font-family: var(--titolo); font-weight: 400; text-transform: uppercase; letter-spacing: 0.05em; font-size: 20px; color: #ffcfae; }
+.nota-sez { font-size: 14px; color: var(--testo-2); margin-bottom: 10px; }
+.titolo-riga { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.scelte-piccole { display: flex; gap: 4px; }
+.scelte-piccole button { border: 0; background: var(--riempi); border-radius: 9px; padding: 6px 10px; font-size: 13px; font-weight: 600; min-height: 32px; }
+.scelte-piccole button[aria-pressed="true"] { background: var(--testo); color: var(--fondo); }
+.grafico { position: relative; height: 220px; margin: 6px -4px 4px; }
+.grafico.basso { height: 170px; }
+.grafico svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.grafico text { font-size: 12px; fill: var(--testo-2); }
+.stat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.stat > div { background: var(--riempi); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.stat small { display: block; font-size: 12px; color: var(--testo-2); font-weight: 600; }
+.stat b { font-family: var(--numeri); font-weight: var(--peso-numeri); font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat em { display: block; font-style: normal; font-size: 12px; color: var(--testo-2); }
+.stat .bene { color: var(--ok); }
+.stat .male { color: var(--carb); }
+.ricalcolo p { margin-top: 6px; font-size: 15px; }
+.ricalcolo .proposta { font-family: var(--numeri); font-weight: var(--peso-numeri); font-size: 30px; color: var(--kcal-scritta); }
+.lista-pesi { list-style: none; margin: 0; padding: 0; }
+.lista-pesi li { display: flex; justify-content: space-between; padding: 9px 2px; border-top: 1px solid var(--filo); font-variant-numeric: tabular-nums; cursor: pointer; }
+.lista-pesi li:first-child { border-top: 0; }
+.lista-pesi .diff { color: var(--testo-2); font-size: 14px; margin-left: 8px; }
+
+/* ------------------------------------------------------------------ profilo */
+.campi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.campo span { display: block; font-size: 13px; color: var(--testo-2); font-weight: 600; margin-bottom: 4px; }
+.campo input { width: 100%; font-size: 17px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--filo); background: var(--carta-2); }
+.profilo-testo { font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profilo-testo .vuoto { color: var(--testo-2); }
+.profilo-testo h4 { margin: 12px 0 4px; font-size: 15px; color: var(--kcal-scritta); }
+.lista-semplice { list-style: none; margin: 4px 0 10px; padding: 0; }
+.lista-semplice li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 2px; border-top: 1px solid var(--filo); font-size: 15px; }
+.lista-semplice li:first-child { border-top: 0; }
+.lista-semplice button { border: 0; background: var(--riempi); border-radius: 10px; min-width: 40px; min-height: 36px; }
+.sottotitolo { font-size: 13px; font-weight: 700; color: var(--testo-2); margin: 12px 0 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ------------------------------------------------------------------ schede in basso */
+.schede {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr);
+  padding: 6px max(10px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--carta) 88%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--filo);
+}
+.scheda { border: 0; background: none; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; min-height: 52px; font-size: 12px; font-weight: 600; color: var(--testo-2); }
+.scheda svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.scheda[aria-current="page"] { color: var(--kcal-scritta); }
+
+/* ------------------------------------------------------------------ foglio dal basso */
+.velo { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 20; }
+.foglio {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--carta); border-radius: 22px 22px 0 0; padding: 8px max(16px, env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3); max-width: 640px; margin: 0 auto;
+}
+.maniglia { width: 40px; height: 5px; border-radius: 3px; background: var(--filo); margin: 2px auto 10px; }
+.foglio h2 { font-size: 20px; margin-bottom: 10px; }
+.foglio p { margin-bottom: 10px; }
+.foglio .nota { font-size: 14px; color: var(--testo-2); }
+.elenco-azioni { display: grid; gap: 0; background: var(--carta-2); border-radius: 14px; overflow: hidden; margin: 6px 0 12px; }
+.azione { display: flex; align-items: center; gap: 12px; border: 0; background: none; text-align: left; padding: 13px 14px; min-height: 50px; border-top: 1px solid var(--filo); }
+.azione:first-child { border-top: 0; }
+.azione .ic { width: 28px; text-align: center; font-size: 19px; }
+.azione .tx { flex: 1; min-width: 0; }
+.azione small { display: block; font-size: 13px; color: var(--testo-2); }
+.azione[aria-pressed="true"] { font-weight: 700; }
+.azione[aria-pressed="true"]::after { content: '✓'; color: var(--kcal-scritta); font-weight: 800; }
+.grammi { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 6px; }
+.grammi button { width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--filo); background: var(--riempi); font-size: 24px; font-weight: 700; }
+.grammi input {
+  width: 130px; text-align: center; font-size: 36px; font-family: var(--numeri); font-weight: var(--peso-numeri);
+  border: 1px solid var(--filo); border-radius: 14px; padding: 6px; background: var(--carta-2);
+}
+.grammi-nota { text-align: center; color: var(--testo-2); font-size: 14px; }
+.scelte { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.scelte button { border: 1px solid var(--filo); background: var(--riempi); border-radius: 12px; padding: 9px 13px; font-weight: 600; min-height: 42px; }
+.scelte button[aria-pressed="true"] { background: var(--testo); color: var(--carta); }
+.cerca { width: 100%; font-size: 17px; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--filo); background: var(--carta-2); margin-bottom: 8px; }
+.risultati { list-style: none; margin: 0 0 10px; padding: 0; max-height: 46vh; overflow-y: auto; }
+.risultati li { padding: 10px 4px; border-top: 1px solid var(--filo); cursor: pointer; }
+.risultati li:first-child { border-top: 0; }
+.risultati small { display: block; color: var(--testo-2); font-size: 13px; }
+.valori { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 12px; }
+.valori label span { display: block; font-size: 13px; color: var(--testo-2); font-weight: 600; margin-bottom: 3px; }
+.valori input, .campo-largo { width: 100%; font-size: 17px; padding: 9px 11px; border-radius: 11px; border: 1px solid var(--filo); background: var(--carta-2); }
+textarea.campo-largo { min-height: 160px; font-size: 14px; resize: vertical; }
+.righe-dati { display: grid; gap: 0; margin: 4px 0 12px; }
+.righe-dati > div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--filo); font-size: 15px; }
+.righe-dati > div:first-child { border-top: 0; }
+.righe-dati span:last-child { text-align: right; color: var(--testo-2); }
+pre.copia { white-space: pre-wrap; font: 12.5px/1.45 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; background: var(--carta-2); border-radius: 12px; padding: 12px; max-height: 40vh; overflow: auto; overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------------ avviso */
+.toast {
+  position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30;
+  display: flex; gap: 12px; align-items: center; max-width: calc(100% - 28px);
+  background: var(--testo); color: var(--fondo); border-radius: 14px; padding: 11px 14px; font-size: 15px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+}
+.toast button { border: 0; background: none; color: var(--kcal); font-weight: 800; padding: 4px 2px; white-space: nowrap; }
+[data-stile="brace"] .toast { background: #fbeee4; color: #1a0a04; }
+[data-stile="brace"] .toast button { color: #d9461b; }
+
+.nuova { animation: nuova 1.2s ease-out; }
+@keyframes nuova { from { background: color-mix(in srgb, var(--kcal) 22%, transparent); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .barra i, .onda span { transition: none; }
+  .microfono.ascolta, .nuova { animation: none; }
+}
+
+/* la galleria del campione: le sue foto, una alla volta, scorrendo col dito (01/12/2026) */
+.galleria { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 6px 0 4px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.galleria::-webkit-scrollbar { display: none; }
+.galleria-foto { flex: 0 0 100%; aspect-ratio: 9 / 10; border-radius: 16px; background: var(--carta-2) center 22% / cover no-repeat; scroll-snap-align: center; }
+.galleria-conto { text-align: center; font-size: 13px; color: var(--testo-2); margin: 2px 0 8px; min-height: 1em; }
+.miniature button.senza-foto { background: linear-gradient(160deg, #3a1a10, #120b09); display: grid; place-items: center; }
+.miniature button.senza-foto b { font-family: var(--titolo); font-size: 34px; color: #ff9a52; font-weight: 400; }
+
+/* 01/12/2026: il giorno di salvataggio quando non è oggi, il pezzo di frase di ogni voce, le frasi da sistemare */
+.anteprima-giorno { margin: 8px 0 2px; padding: 9px 11px; border-radius: 12px; background: color-mix(in srgb, var(--kcal) 18%, transparent); font-size: 14px; line-height: 1.4; }
+.anteprima-giorno .chip { margin-left: 6px; vertical-align: middle; }
+.voce-da { grid-column: 1 / -1; font-size: 12px; color: var(--testo-2); font-style: italic; opacity: 0.85; overflow-wrap: anywhere; }
+.da-sistemare .carta { border: 1px solid color-mix(in srgb, var(--kcal) 55%, transparent); }
+.da-sistemare h2 { margin: 0 0 4px; }
+.da-sistemare .frase-vecchia { font-size: 13px; color: var(--testo-2); font-style: italic; margin: 8px 0 6px; }
+.da-sistemare .confronto { font-size: 14px; margin: 0 0 6px; line-height: 1.45; }
+.da-sistemare .riga-tasti { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.da-sistemare details { margin-top: 4px; }
+.da-sistemare summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--kcal-scritta); padding: 6px 0; }
+.da-sistemare .voci { margin-top: 4px; }
+/* aggiorna le voci vecchie (03/12/2026 sera) */
+.da-sistemare .riga-aggiorna { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--bordo, rgba(127,127,127,.25)); font-size: 13px; line-height: 1.4; }
+.da-sistemare .riga-aggiorna input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+.da-sistemare .riga-aggiorna small { display: block; color: var(--testo-2); font-style: italic; margin-top: 2px; }
+
+/* 01/12/2026 sera: obiettivi presi, calendario del mese, dubbi prima di salvare, cerca nei pasti */
+.macro-voce { position: relative; transition: box-shadow .3s, background .3s; }
+.macro-voce small .spunta { display: none; font-style: normal; margin-left: 5px; color: var(--ok); font-weight: 800; }
+.macro-voce.preso { background: color-mix(in srgb, var(--ok) 16%, var(--riempi)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ok) 70%, transparent); }
+.macro-voce.preso small .spunta { display: inline; }
+.macro-voce.preso .barra.sottile i { background: var(--ok); }
+.macro-voce .barra.sottile i { transition: width .45s cubic-bezier(.2, .8, .2, 1), background .3s; }
+.macro-c .barra.sottile i { background: var(--carb); }
+.macro-g .barra.sottile i { background: var(--gras); }
+.riepilogo.preso .barra:not(.sottile) i { background: linear-gradient(90deg, #2fb75a, var(--ok)); }
+[data-stile="brace"] .riepilogo.preso .barra:not(.sottile) i { box-shadow: 0 0 16px rgba(85, 207, 124, 0.7); }
+.riepilogo.preso .kcal-grande { color: var(--ok); }
+[data-stile="brace"] .riepilogo.preso .kcal-grande { background: linear-gradient(180deg, #d8ffe2, #55cf7c 55%, #1f9a4a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.riepilogo.completo { box-shadow: 0 0 0 2px var(--ok), 0 0 26px color-mix(in srgb, var(--ok) 45%, transparent); }
+.mancano .fatto.grande { font-size: 1.08em; }
+.di-fila { margin: 10px 0 0; font-weight: 700; font-size: 14px; color: var(--kcal-scritta); }
+@keyframes festa { 0% { transform: scale(1); } 18% { transform: scale(1.06); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 80%, transparent), 0 0 30px color-mix(in srgb, var(--ok) 70%, transparent); } 60% { transform: scale(0.99); } 100% { transform: scale(1); box-shadow: 0 0 0 18px transparent; } }
+.festa { animation: festa 1.1s cubic-bezier(.2, .8, .2, 1) 2; }
+/* dubbi */
+.dubbi { margin: 8px 0 4px; display: grid; gap: 8px; }
+.dubbio { padding: 9px 11px; border-radius: 12px; background: color-mix(in srgb, #f3b41b 18%, transparent); border: 1px solid color-mix(in srgb, #f3b41b 55%, transparent); }
+.dubbio p { margin: 0 0 7px; font-size: 14px; line-height: 1.4; }
+.dubbio .scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+/* calendario */
+.cal-testa { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 8px; }
+.cal-titolo { font-size: 17px; }
+.cal-griglia { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-sett { text-align: center; font-size: 11px; font-weight: 700; color: var(--testo-2); padding-bottom: 2px; }
+.cal-giorno { position: relative; min-height: 50px; border: 0; border-radius: 10px; padding: 4px 2px 3px; background: var(--riempi); color: var(--testo); display: flex; flex-direction: column; align-items: center; justify-content: space-between; overflow: hidden; font: inherit; }
+.cal-giorno.segnato::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--pieno, 0%); background: color-mix(in srgb, var(--kcal) 32%, transparent); }
+.cal-giorno.preso::before { background: color-mix(in srgb, var(--ok) 45%, transparent); }
+.cal-giorno.completo { box-shadow: inset 0 0 0 2px var(--ok); }
+.cal-giorno.oggi { outline: 2px solid var(--testo); outline-offset: -2px; }
+.cal-giorno.visto:not(.oggi) { outline: 2px dashed var(--testo-2); outline-offset: -2px; }
+.cal-giorno:disabled { opacity: 0.35; }
+.cal-num, .cal-kcal { position: relative; }
+.cal-num { font-size: 13px; font-weight: 700; }
+.cal-kcal { font-size: 10.5px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.cal-prot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--prot); }
+.cal-fuoco { position: absolute; top: 1px; left: 2px; font-size: 10px; }
+.cal-somma { font-size: 14px; line-height: 1.45; margin: 10px 0 4px; }
+.cal-legenda { font-size: 12px; color: var(--testo-2); margin: 0; }
+/* cerca nei pasti */
+.cerca-somma { font-size: 14px; margin: 10px 0 4px; }
+@media (prefers-reduced-motion: reduce) { .festa { animation: none; } }
+
+/* 01/12/2026 notte: ricette dette, fibra, settimana */
+.ricette { margin: 8px 0 4px; display: grid; gap: 8px; }
+.ricetta { padding: 9px 11px; border-radius: 12px; background: color-mix(in srgb, var(--kcal) 14%, transparent); border: 1px solid color-mix(in srgb, var(--kcal) 40%, transparent); }
+.ricetta p { margin: 0 0 7px; font-size: 14px; line-height: 1.4; }
+.ricetta .scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+.ricetta .chip[aria-pressed="true"] { background: var(--kcal); color: #fff; }
+.fibra { margin: 10px 0 0; font-size: 14px; color: var(--testo-2); }
+.fibra b { color: var(--testo); }
+.fibra .fatto { color: var(--ok); }
+.settimana-righe { margin: 6px 0 8px; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.settimana-righe li { margin: 3px 0; }
+
+.pasto-testa .tasto-icona.piccolo { width: 34px; height: 34px; font-size: 16px; margin-left: 8px; background: var(--riempi); border: 0; border-radius: 10px; }
+.pasto-testa > span { margin-left: auto; }
+.pasto-testa { align-items: center; }
+/* 11/12/2026: P · C · G e grammi del pasto, piccoli, tra il nome e le kcal */
+.pasto-testa > .pasto-macro { margin-left: auto; display: flex; align-items: baseline; gap: 7px; flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pasto-testa > h3, .pasto-testa > .pasto-kcal, .pasto-testa > .tasto-icona { flex: 0 0 auto; }
+/* troppo stretta: nome · kcal · cestino sulla prima riga, macro e grammi sulla seconda */
+.pasto-testa.due { flex-wrap: wrap; row-gap: 2px; }
+.pasto-testa.due > h3 { order: 1; }
+.pasto-testa.due > .pasto-kcal { order: 2; margin-left: auto; }
+.pasto-testa.due > .tasto-icona { order: 3; }
+.pasto-testa.due > .pasto-macro { order: 4; flex-basis: 100%; margin-left: 0; }
+.pasto-testa .pasto-macro .pm { font-size: 12px; font-weight: 600; color: var(--testo-2); margin-left: 0; }
+.pasto-macro .pm i { font-style: normal; font-weight: 800; margin-right: 2px; font-size: 11px; }
+.pasto-macro .pm-p i { color: var(--prot); }
+.pasto-macro .pm-c i { color: var(--carb); }
+.pasto-macro .pm-g i { color: var(--gras); }
+.pasto-macro .pm-peso { font-weight: 500; opacity: .85; padding-left: 7px; border-left: 1px solid var(--filo); }
+.pasto-testa > span.pasto-kcal { margin-left: 4px; }
+/* 14/12/2026: la testata non deve MAI allargare la pagina. Su iOS una pagina più larga dello schermo allarga la vista e manda
+   «resize»: con la rimisura delle testate era un ciclo infinito che faceva chiudere l'app a Safari. L'overflow nascosto tiene
+   la testata dentro la carta (scrollWidth si misura lo stesso); il nome lungo («Spuntino di mezzanotte …») può andare a capo. */
+.pasto-testa { overflow: hidden; min-width: 0; }
+.pasto-testa.due > h3 { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.carta.pasto { overflow: hidden; }
+html { overflow-x: hidden; }
+/* 02/12/2026: quanto manca sotto ogni riquadro, obiettivi mancanti */
+.macro-stato { display: block; margin-top: 5px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--testo-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.macro-stato.fatto { color: var(--ok); }
+.macro-stato.manca-obiettivo { color: var(--kcal); text-decoration: underline; cursor: pointer; }
+.mancano .senza-obiettivi { display: block; color: var(--kcal-scritta); margin-bottom: 6px; }
+.scelte-obiettivi { display: flex; flex-wrap: wrap; gap: 6px; }
+.ignote .saltati { color: var(--testo); font-weight: 600; margin-right: 6px; }
+/* il fisso di ogni giorno, scritto come una frase (02/12/2026); 17 px: sotto i 16 l'iPhone ingrandisce la pagina */
+textarea.campo-fisso { width: 100%; font-size: 17px; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--filo); background: var(--carta-2); resize: none; margin-bottom: 8px; }
+/* più foto: la prossima sporge, così si vede che si scorre; i pallini dicono dove sei (02/12/2026) */
+.galleria.piu-foto .galleria-foto { flex-basis: 86%; }
+.galleria-pallini { display: flex; justify-content: center; gap: 7px; margin: 6px 0 0; }
+.galleria-pallini span { width: 7px; height: 7px; border-radius: 50%; background: var(--testo-2); opacity: .35; }
+.galleria-pallini span.on { opacity: 1; background: var(--testo); }
+/* «Ricomincia da zero» in tre tocchi (02/12/2026): tasti in colonna, l'ultimo rosso pieno e spento per un attimo */
+.riga-tasti.colonna { flex-direction: column; }
+.tasto-pericolo.pieno { background: var(--troppo); color: #fff; border-color: var(--troppo); }
+.tasto-pericolo:disabled { opacity: 0.45; }
+.allarme { font-size: 19px; font-weight: 700; color: var(--troppo); }
+
+/* spostare una voce in un altro giorno (05/12/2026) */
+.altro-giorno { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; color: var(--testo-2); }
+.data-voce { font-size: 16px; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--filo); background: var(--carta-2); color: var(--testo); }
