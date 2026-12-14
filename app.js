@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const VERSIONE = '2026.12.14-2327';
-  const NOVITA = 'L’app non si blocca più all’apertura. Aggiunti i pasti del 13 e 14 dicembre';
+  const NOVITA = 'Nuovi cibi e miglioramenti';
   const ED = self.EDIZIONE || { chiave: 'alimentazione.v1', chiavePref: 'alimentazione.preferenze', titolo: 'Che Alimentazione Devastante' };
   const CHIAVE = ED.chiave, CHIAVE_PREF = ED.chiavePref;
   // 14/12/2026: avvio protetto. Se l'app si è chiusa da sola due volte di fila prima di arrivare a 10 secondi (Safari che la
