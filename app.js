@@ -6,7 +6,7 @@
    Il profilo (esami, allenamenti, obiettivi) lo incolla lui una volta dall'app: resta nel telefono. */
 (function () {
   'use strict';
-  const VERSIONE = '2026.12.15-1325';
+  const VERSIONE = '2026.12.15-1538';
   const NOVITA = 'Nuovi cibi e miglioramenti';
   const ED = self.EDIZIONE || { chiave: 'alimentazione.v1', chiavePref: 'alimentazione.preferenze', titolo: 'Che Alimentazione Devastante' };
   const CHIAVE = ED.chiave, CHIAVE_PREF = ED.chiavePref;
@@ -1089,7 +1089,10 @@
       const riga = el('div', 'ricetta');
       const p = el('p');
       const nome = r.nome.replace(/^./, c => c.toUpperCase());
-      if (r.intera && quoteScelte[r.nome] === undefined) p.append('🥧 ', el('b', '', nome), ': ho contato la torta intera, con tutti gli ingredienti. Se ne hai mangiata una parte, toccala:');
+      if (r.composta) {
+        const tonda = QUOTE.some(([v]) => Math.abs(v - r.q) < 0.004);
+        p.append('🥧 ', el('b', '', nome), ': quello che hai detto è dentro la torta, non a parte. Conto ', el('b', '', (tonda ? quotaTesto(r.q) + ', ' : '') + n0(r.g) + ' g'), ' su ' + n0(r.tutta) + '.');
+      } else if (r.intera && quoteScelte[r.nome] === undefined) p.append('🥧 ', el('b', '', nome), ': ho contato la torta intera, con tutti gli ingredienti. Se ne hai mangiata una parte, toccala:');
       else {
         p.append('🥧 ', el('b', '', nome), ': conto ', el('b', '', quotaTesto(r.q)), ' di ogni ingrediente');
         if (r.fette && r.tot) p.append(' (' + r.fette + (r.fette === 1 ? ' fetta' : ' fette') + ' su ' + r.tot + ')');
