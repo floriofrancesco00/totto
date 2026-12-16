@@ -6,8 +6,8 @@
    Il profilo (esami, allenamenti, obiettivi) lo incolla lui una volta dall'app: resta nel telefono. */
 (function () {
   'use strict';
-  const VERSIONE = '2026.12.15-2122';
-  const NOVITA = 'Corretto un errore che bloccava la dettatura a metà frase; microfono più robusto';
+  const VERSIONE = '2026.12.16-1350';
+  const NOVITA = 'Foto delle etichette molto più precisa (la prima volta scarica 38 MB). Pastina in brodo e valori detti a voce';
   const ED = self.EDIZIONE || { chiave: 'alimentazione.v1', chiavePref: 'alimentazione.preferenze', titolo: 'Che Alimentazione Devastante' };
   const CHIAVE = ED.chiave, CHIAVE_PREF = ED.chiavePref;
   // 15/12/2026: la «scatola nera». Finché l'app è davanti c'è un segno in memoria con quello che sta facendo; uscendo,
@@ -1200,7 +1200,7 @@
       gr: v.gr, fib: v.fib, stima: !!v.stima, come: v.come, unita: v.unita, n: v.n, misura: v.misura, testo,
       pezzo: v.testo || '', iv: A.VERSIONE,
       ricetta: v.ricetta || null, quota: v.ricetta ? v.quota : null, intero: v.ricetta && v.intero ? v.intero : null,
-      dentro: v.dentro && v.dentro.length ? v.dentro : null
+      dentro: v.dentro && v.dentro.length ? v.dentro : null, detto: v.detto || undefined
     };
   }
   function salva() {
@@ -1811,6 +1811,74 @@
   //      poi nell'altro verso, poi a parole sparse;
   //   3. se ancora non torna, ogni riga della tabella da sola.
   //   Ci si ferma appena i conti tornano senza numeri incerti.
+  // ---- dal 16/12/2026 le foto le legge PaddleOCR (ocr-lavoro.js): sua critica, «così fa veramente cagare» (Tesseract
+  // sulla tabella dei biscotti alla mela leggeva 40 proteine invece di 4,0). Tesseract resta di riserva.
+  // Il lavoratore vive il tempo di una foto, poi si chiude e la memoria dei modelli torna libera.
+  function lettoreNuovo() {
+    const w = new Worker('ocr-lavoro.js');
+    let attesa = null, id = 0, orologio = 0;
+    const scade = () => { clearTimeout(orologio); orologio = setTimeout(() => attesa && attesa[1](new Error('non risponde')), 90000); };
+    w.onmessage = e => {
+      const d = e.data || {};
+      scade();
+      if (d.passo) { if (progressoTesto) progressoTesto(d); return; }
+      if (!attesa || d.id !== id) return;
+      clearTimeout(orologio);
+      if (d.errore) attesa[1](new Error(d.errore)); else attesa[0](d);
+    };
+    w.onerror = e => { clearTimeout(orologio); if (attesa) attesa[1](new Error((e && e.message) || 'il lettore non parte')); };
+    return {
+      leggi: richiesta => new Promise((ok, no) => { attesa = [ok, no]; scade(); w.postMessage(Object.assign({ id: ++id }, richiesta)); }),
+      manda: f => w.postMessage({ foto: f }, [f.d.buffer]),
+      chiudi: () => { clearTimeout(orologio); w.terminate(); }
+    };
+  }
+  async function leggiColNuovo(file) {
+    const grande = await createImageBitmap(file);
+    // una foto dell'iPhone è di 12-48 milioni di punti: ne bastano 2600 sul lato lungo, e si risparmia memoria
+    const f = Math.min(1, 2600 / Math.max(grande.width, grande.height));
+    const foto = document.createElement('canvas');
+    foto.width = Math.max(1, Math.round(grande.width * f)); foto.height = Math.max(1, Math.round(grande.height * f));
+    const fx = foto.getContext('2d', { willReadFrequently: true }); fx.imageSmoothingQuality = 'high';
+    fx.drawImage(grande, 0, 0, foto.width, foto.height);
+    if (grande.close) grande.close();
+    const L = lettoreNuovo();
+    const voto = d => (d.torna ? 100 : d.tornano ? 60 : 0) + d.trovati * 10 - d.incerti.length;
+    let meglio = null;
+    const confezione = {};   // peso, porzione e nome: spesso stanno fuori dalla tabella, li dà la foto intera
+    const prova = async (quarti, zona) => {
+      const r = await L.leggi({ quarti, zona });
+      const dati = E.leggiChiara(r.parole);
+      for (const k of ['netto', 'porzione', 'nome']) if (!zona && dati[k] && !confezione[k]) confezione[k] = dati[k];
+      if (!meglio || voto(dati) > voto(meglio.dati)) meglio = { dati, parole: r.parole, quarti, largo: r.largo, alto: r.alto };
+      // la tabella è una parte piccola della foto: la si rilegge ingrandita
+      if (!zona && !dati.torna) {
+        const riq = E.riquadroTabella(r.parole, r.largo, r.alto);
+        if (riq && riq.w * riq.h < 0.55 * r.largo * r.alto) await prova(quarti, riq);
+      }
+    };
+    try {
+      const im = fx.getImageData(0, 0, foto.width, foto.height);
+      L.manda({ w: im.width, h: im.height, d: im.data });
+      await prova(0);
+      // di traverso o sottosopra: quasi nessun valore capito → si gira
+      for (const q of [1, 3, 2]) { if (meglio.dati.trovati >= 3) break; await prova(q); }
+    } finally { L.chiudi(); }
+    for (const k in confezione) if (!meglio.dati[k]) meglio.dati[k] = confezione[k];
+    window.__testoEtichetta = [meglio.dati.testo];   // per il banco di prova
+    window.__paroleEtichetta = [meglio.parole];
+    // l'anteprima della tabella, da mettere nel foglio accanto ai numeri
+    const tela = document.createElement('canvas');
+    const q = meglio.quarti, W = q % 2 ? foto.height : foto.width, H = q % 2 ? foto.width : foto.height;
+    const riq = E.riquadroTabella(meglio.parole, W, H) || { x: 0, y: 0, w: W, h: H };
+    const g = Math.min(1, 1100 / Math.max(riq.w, riq.h));
+    tela.width = Math.max(1, Math.round(riq.w * g)); tela.height = Math.max(1, Math.round(riq.h * g));
+    const cx = tela.getContext('2d');
+    cx.scale(g, g); cx.translate(-riq.x, -riq.y); cx.translate(W / 2, H / 2); cx.rotate(q * Math.PI / 2);
+    cx.drawImage(foto, -foto.width / 2, -foto.height / 2);
+    foto.width = foto.height = 1;   // libera la memoria della tela
+    return { dati: meglio.dati, tela };
+  }
   async function leggiTabellaDaFoto(file) {
     const foto = await createImageBitmap(file);
     const w = await lettoreEtichette();
@@ -1910,13 +1978,27 @@
       } catch (e) { /* senza rete o prodotto che non c'è: si legge la tabella */ }
     }
     try {
-      progressoTesto = m => { if (m && m.status && /load|init/.test(m.status) && m.progress < 1) mostraToast('Preparo il lettore delle etichette (la prima volta 8 MB)… ' + Math.round((m.progress || 0) * 100) + '%', null, null, 60000); };
-      const { dati, tela } = await leggiTabellaDaFoto(file);
+      segna('foto');
+      mostraToast('Leggo la tabella…', null, null, 120000);
+      progressoTesto = m => {
+        if (m.passo === 'carico' && m.quanto < 1) mostraToast('Scarico il lettore delle foto (solo la prima volta, 38 MB)… ' + Math.round(m.quanto * 100) + '%', null, null, 120000);
+        else if (m.passo === 'leggo') mostraToast('Leggo la tabella… ' + Math.round(m.quanto * 100) + '%', null, null, 120000);
+      };
+      let letto;
+      try { letto = await leggiColNuovo(file); }
+      catch (e) {
+        annotaErrore('foto', e);
+        progressoTesto = null;
+        mostraToast('Provo col lettore di riserva…', null, null, 120000);
+        letto = await leggiTabellaDaFoto(file);
+      }
+      progressoTesto = null;
       chiudiToast();
-      foglioConfezione(Object.assign(dati, { fonte: 'etichetta', codice }), tela);
+      foglioConfezione(Object.assign(letto.dati, { fonte: 'etichetta', codice }), letto.tela);
     } catch (e) {
+      annotaErrore('foto', e);
       mostraToast('Foto: ' + (e && e.message ? e.message : 'non riuscita'), null, null, 6000);
-    }
+    } finally { segna('aperta'); }
   }
   function chiudiToast() { clearTimeout(timerToast); $('toast').hidden = true; }
   function tastoFotoConfezione() {
