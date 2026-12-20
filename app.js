@@ -6,8 +6,8 @@
    Il profilo (esami, allenamenti, obiettivi) lo incolla lui una volta dall'app: resta nel telefono. */
 (function () {
   'use strict';
-  const VERSIONE = '2026.12.17-1914';
-  const NOVITA = 'Il minestrone si calcola con quello che c’è dentro: «800 g di minestrone con ceci, patate e carote» divide i grammi fra gli ingredienti, in una voce sola. «Menu Big Mac» conta anche patatine e bibita (medie, se non dici altro).';
+  const VERSIONE = '2026.12.20-1902';
+  const NOVITA = 'Nuovo piatto: pizza kebab / cobra kebab (pizza arrotolata col ripieno del kebab)';
   const ED = self.EDIZIONE || { chiave: 'alimentazione.v1', chiavePref: 'alimentazione.preferenze', titolo: 'Che Alimentazione Devastante' };
   const CHIAVE = ED.chiave, CHIAVE_PREF = ED.chiavePref;
   // 15/12/2026: la «scatola nera». Finché l'app è davanti c'è un segno in memoria con quello che sta facendo; uscendo,
