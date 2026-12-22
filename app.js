@@ -6,8 +6,8 @@
    Il profilo (esami, allenamenti, obiettivi) lo incolla lui una volta dall'app: resta nel telefono. */
 (function () {
   'use strict';
-  const VERSIONE = '2026.12.21-1954';
-  const NOVITA = 'Barra in basso che si rimette a posto da sola, pasta o riso cotti col condimento contati come piatto unico, 265 cibi nuovi (cucina cinese e asiatica)';
+  const VERSIONE = '2026.12.22-1316';
+  const NOVITA = 'Avocado toast completo (pane, avocado, uova, salmone, limone); la foto delle etichette legge meglio le tabelle storte e ricava un valore mancante dalle calorie';
   const ED = self.EDIZIONE || { chiave: 'alimentazione.v1', chiavePref: 'alimentazione.preferenze', titolo: 'Che Alimentazione Devastante' };
   const CHIAVE = ED.chiave, CHIAVE_PREF = ED.chiavePref;
   // 15/12/2026: la «scatola nera». Finché l'app è davanti c'è un segno in memoria con quello che sta facendo; uscendo,
