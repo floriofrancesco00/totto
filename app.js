@@ -6,8 +6,8 @@
    Il profilo (esami, allenamenti, obiettivi) lo incolla lui una volta dall'app: resta nel telefono. */
 (function () {
   'use strict';
-  const VERSIONE = '2026.12.24-1757';
-  const NOVITA = 'Valori di carni, salumi, latte, formaggi e pesci ricontrollati sulle tabelle italiane CREA: 178 cibi nuovi, la «Dispensa» nel menù per cercare ogni alimento, icone e barretta dei macro su ogni voce.';
+  const VERSIONE = '2026.12.24-2007';
+  const NOVITA = 'Salse e lasagne: il ketchup in tutti i modi di dirlo, mostarde, senapi, barbecue, tartara, yogurt, curry, tonnata, cren e altre 40 salse coi valori veri. 35 tipi di lasagne (radicchio, funghi, zucca, napoletane, vincisgrassi…): ognuna è una voce sola, anche col ripieno che dici tu.';
   const ED = self.EDIZIONE || { chiave: 'alimentazione.v1', chiavePref: 'alimentazione.preferenze', titolo: 'Che Alimentazione Devastante' };
   const CHIAVE = ED.chiave, CHIAVE_PREF = ED.chiavePref;
   // 15/12/2026: la «scatola nera». Finché l'app è davanti c'è un segno in memoria con quello che sta facendo; uscendo,
